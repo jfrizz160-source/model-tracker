@@ -26,9 +26,9 @@ details#add-pick,details#add-exp,details#add-road,#pick-unsaved,#exp-unsaved,#ro
 (function () {
   const RAW = window.__TRACKER_DATA__;
   const calcs = {}, draws = {}, cache = {};
-  let params = Object.assign({season: '2026-27'}, (function () {
-    try { return JSON.parse(sessionStorage.getItem('tr-params') || '{}'); } catch (e) { return {}; }
-  })());
+  // every load starts on the newest slate: no date picked earlier carries over
+  try { sessionStorage.removeItem('tr-params'); } catch (e) {}
+  let params = {season: '2026-27'};
   function data(id) {
     if (RAW[id]) return {status: 'ok', data: RAW[id]};
     const c = calcs[id];
@@ -53,7 +53,6 @@ details#add-pick,details#add-exp,details#add-road,#pick-unsaved,#exp-unsaved,#ro
     params: () => params,
     setParams: (p) => {
       params = Object.assign({}, params, p);
-      try { sessionStorage.setItem('tr-params', JSON.stringify(params)); } catch (e) {}
       Object.keys(cache).forEach((k) => delete cache[k]);
       drawAll();
     },
@@ -1536,7 +1535,7 @@ dash.draw('propCards', (el) => {
 </script>
 
 <script>window.__drawAll();window.addEventListener('resize',()=>{clearTimeout(window.__rt);window.__rt=setTimeout(window.__drawAll,200);});</script>
-<p class="site-foot">Updated Dec 11, 2:43 PM. View-only copy of the model tracker; an open page updates itself. Model reads only, not betting advice.</p>
+<p class="site-foot">Updated Dec 11, 2:44 PM. View-only copy of the model tracker; an open page updates itself. Model reads only, not betting advice.</p>
 </div>
 <script>
 (function () {
