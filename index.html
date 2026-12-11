@@ -9,6 +9,7 @@
 :root{--cds-radius:10px;--cds-dur-slow:.25s;--cds-ease-out:cubic-bezier(.2,.8,.2,1);--cds-font-size-heading:20px;
   --cds-shadow-popover:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
 [hidden]{display:none!important}
+.an-fig.ref{opacity:.62}.an-fig.ref .n{font-size:18px}
 html,body{margin:0;background:#0a0f1f;color:#eef2ff}
 body{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,sans-serif;-webkit-text-size-adjust:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:14px 12px 40px}
@@ -1169,12 +1170,15 @@ function anCard(r) {
     const has = (v) => v !== null && v !== undefined && v !== '' && !isNaN(+v);
     const ours = has(r.model_margin) ? +r.model_margin : null;
     const diff = ours === null ? null : ours - +r.market_margin;
-    const ourFig = fig(ours === null ? '—' : byPts(ours, home, away), 'Our number, without the line');
-    ourFig.classList.add('ours');
-    figs.append(ourFig, fig(byPts(+r.market_margin, home, away), 'Vegas line'),
-      fig(diff === null ? '—' : Math.abs(diff) < 0.05 ? 'Same' : `${Math.abs(diff).toFixed(1)} toward ${diff > 0 ? home : away}`, 'Our number vs Vegas'),
-      fig(byPts(+r.line_fit, home, away), 'What our metrics set'),
-      fig(`${Math.abs(+r.edge).toFixed(1)} pts`, `Tested value on ${r.pick}`));
+    // The tested value decides the pick, so it leads; the model's own number is reference only.
+    const valueFig = fig(`${Math.abs(+r.edge).toFixed(1)} pts`, `Tested value on ${r.pick}: this decides the pick`);
+    valueFig.classList.add('ours');
+    const ourFig = fig(ours === null ? '—' : byPts(ours, home, away), `Model's own number: reference only, not used for picks`);
+    ourFig.classList.add('ref');
+    const diffFig = fig(diff === null ? '—' : Math.abs(diff) < 0.05 ? 'Same' : `${Math.abs(diff).toFixed(1)} toward ${diff > 0 ? home : away}`, 'Own number vs Vegas (reference)');
+    diffFig.classList.add('ref');
+    figs.append(valueFig, fig(byPts(+r.market_margin, home, away), 'Vegas line'),
+      fig(byPts(+r.line_fit, home, away), 'What our metrics set'), ourFig, diffFig);
     const cols = mk('div', 'an-cols');
     const c1 = mk('section');
     c1.append(mk('h4', null, 'Why the line is here'), anBars(bk.filter((b) => b.name !== `Model's own projection`), 'line_pts', home, away), mk('p', 'an-text', r.why));
@@ -1535,7 +1539,7 @@ dash.draw('propCards', (el) => {
 </script>
 
 <script>window.__drawAll();window.addEventListener('resize',()=>{clearTimeout(window.__rt);window.__rt=setTimeout(window.__drawAll,200);});</script>
-<p class="site-foot">Updated Dec 11, 2:44 PM. View-only copy of the model tracker; an open page updates itself. Model reads only, not betting advice.</p>
+<p class="site-foot">Updated Dec 11, 2:50 PM. View-only copy of the model tracker; an open page updates itself. Model reads only, not betting advice.</p>
 </div>
 <script>
 (function () {
